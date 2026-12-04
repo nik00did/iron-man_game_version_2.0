@@ -3,31 +3,29 @@
   "version": "2.2.0",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "web"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "lint": "eslint src tests jest.config.js jest.globals.js",
-    "lint:fix": "eslint src tests jest.config.js jest.globals.js --fix",
-    "format": "prettier --write \"src/**/*.{ts,css}\" \"tests/**/*.ts\" \"index.html\" \"jest.config.js\" \"jest.globals.js\" \"tsconfig.json\"",
-    "typecheck": "tsc --noEmit",
-    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
-    "test:coverage": "NODE_OPTIONS=--experimental-vm-modules jest --coverage",
+    "dev": "npm run dev -w web",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "preview": "npm run preview -w web",
+    "lint": "eslint web/src web/tests web/jest.config.js web/jest.globals.js",
+    "lint:fix": "eslint web/src web/tests web/jest.config.js web/jest.globals.js --fix",
+    "format": "prettier --write \"web/src/**/*.{ts,css}\" \"web/tests/**/*.ts\" \"web/index.html\" \"web/jest.config.js\" \"web/jest.globals.js\" \"web/tsconfig.json\"",
+    "typecheck": "npm run typecheck -w web",
+    "test": "npm run test -w web",
+    "test:coverage": "npm run test:coverage -w web",
     "prepare": "husky"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/jest": "^30.0.0",
     "eslint": "^10.10.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.12.0",
     "husky": "^9.1.7",
-    "jest": "^30.5.1",
-    "jest-environment-jsdom": "^30.5.1",
     "prettier": "^3.9.6",
-    "ts-jest": "^29.4.12",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.70.0",
-    "vite": "^6.3.5"
+    "typescript-eslint": "^8.70.0"
   }
 }
