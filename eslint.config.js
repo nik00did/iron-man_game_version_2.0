@@ -75,4 +75,14 @@ export default tseslint.config(
         },
         rules: sharedRules,
     },
+    {
+        files: ["api/src/**/*.ts"],
+        extends: [tseslint.configs.recommended],
+        languageOptions: {
+            ecmaVersion: "latest",
+            sourceType: "module",
+            globals: globals.node,
+        },
+        rules: sharedRules,
+    },
 )

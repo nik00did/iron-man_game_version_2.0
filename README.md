@@ -13,9 +13,8 @@ npm workspaces monorepo:
 | Path | Role |
 | --- | --- |
 | `web/` | Browser game (Vite + TypeScript) |
+| `api/` | Node.js API (Express + TypeScript, bootstrap stage) |
 | root | Shared tooling (ESLint, Prettier, Husky) and workspace scripts |
-
-An `api/` package will be added later for the Node backend.
 
 ## Play
 
@@ -37,19 +36,21 @@ npm run dev
 
 Then open the local Vite URL (usually `http://localhost:5173/`).
 
-`npm run dev` and `npm run dev:web` both start only the web app (no API required).
+`npm run dev` and `npm run dev:web` both start only the web app.  
+`npm run dev:api` starts the API on `http://localhost:3000`.
 
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` / `npm run dev:web` | Start the web Vite server |
+| `npm run dev:api` | Start the API server (`api/`) |
 | `npm run build` | Production build for `web/` |
 | `npm run preview` | Serve the production build |
 | `npm test` | Run Jest tests in `web/` |
 | `npm run test:coverage` | Run tests with coverage |
-| `npm run typecheck` | TypeScript check for `web/` |
-| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check for `web/` + `api/` |
+| `npm run lint` | ESLint for `web/` + `api/` |
 | `npm run lint:fix` | ESLint with auto-fix |
 | `npm run format` | Prettier |
 

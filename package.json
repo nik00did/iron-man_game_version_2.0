@@ -10,12 +10,13 @@
   "scripts": {
     "dev": "npm run dev -w web",
     "dev:web": "npm run dev -w web",
+    "dev:api": "npm run dev -w api",
     "build": "npm run build -w web",
     "preview": "npm run preview -w web",
-    "lint": "eslint web/src web/tests web/jest.config.js web/jest.globals.js",
-    "lint:fix": "eslint web/src web/tests web/jest.config.js web/jest.globals.js --fix",
+    "lint": "eslint web/src web/tests web/jest.config.js web/jest.globals.js api/src",
+    "lint:fix": "eslint web/src web/tests web/jest.config.js web/jest.globals.js api/src --fix",
     "format": "prettier --write \"web/src/**/*.{ts,css}\" \"web/tests/**/*.ts\" \"web/index.html\" \"web/jest.config.js\" \"web/jest.globals.js\" \"web/tsconfig.json\"",
-    "typecheck": "npm run typecheck -w web",
+    "typecheck": "npm run typecheck -w web && npm run typecheck -w api",
     "test": "npm run test -w web",
     "test:coverage": "npm run test:coverage -w web",
     "prepare": "husky"
