@@ -27,11 +27,11 @@ const sharedRules = {
 }
 
 export default tseslint.config(
-    { ignores: ["dist", "node_modules", "coverage"] },
+    { ignores: ["**/dist", "**/node_modules", "**/coverage"] },
     js.configs.recommended,
     prettier,
     {
-        files: ["src/**/*.ts"],
+        files: ["web/src/**/*.ts"],
         extends: [tseslint.configs.recommended],
         languageOptions: {
             ecmaVersion: "latest",
@@ -41,7 +41,7 @@ export default tseslint.config(
         rules: sharedRules,
     },
     {
-        files: ["tests/**/*.ts"],
+        files: ["web/tests/**/*.ts"],
         extends: [tseslint.configs.recommended],
         languageOptions: {
             ecmaVersion: "latest",
@@ -59,7 +59,11 @@ export default tseslint.config(
         },
     },
     {
-        files: ["tests/**/*.js", "jest.config.js", "jest.globals.js"],
+        files: [
+            "web/tests/**/*.js",
+            "web/jest.config.js",
+            "web/jest.globals.js",
+        ],
         languageOptions: {
             ecmaVersion: "latest",
             sourceType: "module",
