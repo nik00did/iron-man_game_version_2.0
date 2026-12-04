@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "web"
+    "web",
+    "api"
   ],
   "scripts": {
     "dev": "npm run dev -w web",
