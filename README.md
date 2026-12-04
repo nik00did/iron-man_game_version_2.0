@@ -6,6 +6,17 @@ Play it here: [https://nik00did.github.io/iron-man_game_version_2.0/](https://ni
 
 Version **2.1**. Author: [nik00did](https://github.com/nik00did).
 
+## Layout
+
+npm workspaces monorepo:
+
+| Path | Role |
+| --- | --- |
+| `web/` | Browser game (Vite + TypeScript) |
+| root | Shared tooling (ESLint, Prettier, Husky) and workspace scripts |
+
+An `api/` package will be added later for the Node backend.
+
 ## Play
 
 - **Arrows** — move
@@ -26,18 +37,20 @@ npm run dev
 
 Then open the local Vite URL (usually `http://localhost:5173/`).
 
+`npm run dev` and `npm run dev:web` both start only the web app (no API required).
+
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the local Vite server |
-| `npm run build` | Production build |
+| `npm run dev` / `npm run dev:web` | Start the web Vite server |
+| `npm run build` | Production build for `web/` |
 | `npm run preview` | Serve the production build |
-| `npm test` | Run Jest tests |
+| `npm test` | Run Jest tests in `web/` |
 | `npm run test:coverage` | Run tests with coverage |
-| `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
+| `npm run typecheck` | TypeScript check for `web/` |
 | `npm run lint` | ESLint |
 | `npm run lint:fix` | ESLint with auto-fix |
 | `npm run format` | Prettier |
 
-CI on `main` also deploys the production build to GitHub Pages.
+CI on `main` also deploys the `web/` production build to GitHub Pages.
