@@ -37,3 +37,7 @@ export function saveScore(value: unknown): ScoreRecord | null {
 
     return record
 }
+
+export function resetScores(): void {
+    scores.length = 0
+}

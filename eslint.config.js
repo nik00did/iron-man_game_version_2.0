@@ -85,4 +85,33 @@ export default tseslint.config(
         },
         rules: sharedRules,
     },
+    {
+        files: ["api/tests/**/*.ts"],
+        extends: [tseslint.configs.recommended],
+        languageOptions: {
+            ecmaVersion: "latest",
+            sourceType: "module",
+            globals: {
+                ...globals.node,
+                ...globals.jest,
+            },
+        },
+        rules: sharedRules,
+    },
+    {
+        files: [
+            "api/tests/**/*.js",
+            "api/jest.config.js",
+            "api/jest.globals.js",
+        ],
+        languageOptions: {
+            ecmaVersion: "latest",
+            sourceType: "module",
+            globals: {
+                ...globals.node,
+                ...globals.jest,
+            },
+        },
+        rules: sharedRules,
+    },
 )
