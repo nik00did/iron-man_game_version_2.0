@@ -98,7 +98,11 @@ describe("ScoreHud", () => {
         it("draws ranked scores top-left with rank colors", () => {
             const hud = new ScoreHud()
             const ctx = createCtx()
-            const topScores = [10, 8, 3]
+            const topScores = [
+                { username: "a", score: 10 },
+                { username: "b", score: 8 },
+                { username: "c", score: 3 },
+            ]
             const lineHeight = SCORE_HUD.FONT_SIZE + SCORE_HUD.RANK_GAP
 
             hud.drawRating(ctx as unknown as CanvasRenderingContext2D, topScores)
@@ -107,19 +111,19 @@ describe("ScoreHud", () => {
             expect(ctx.fillText).toHaveBeenCalledTimes(3)
             expect(ctx.fillText).toHaveBeenNthCalledWith(
                 1,
-                "1. 10",
+                "1. a — 10",
                 SCORE_HUD.RANK_X,
                 SCORE_HUD.RANK_Y,
             )
             expect(ctx.fillText).toHaveBeenNthCalledWith(
                 2,
-                "2. 8",
+                "2. b — 8",
                 SCORE_HUD.RANK_X,
                 SCORE_HUD.RANK_Y + lineHeight,
             )
             expect(ctx.fillText).toHaveBeenNthCalledWith(
                 3,
-                "3. 3",
+                "3. c — 3",
                 SCORE_HUD.RANK_X,
                 SCORE_HUD.RANK_Y + lineHeight * 2,
             )
@@ -132,7 +136,11 @@ describe("ScoreHud", () => {
 
             hud.drawRating(
                 ctx as unknown as CanvasRenderingContext2D,
-                [10, 8, 3],
+                [
+                    { username: "a", score: 10 },
+                    { username: "b", score: 8 },
+                    { username: "c", score: 3 },
+                ],
                 SKY.PERIOD_MS * 7,
             )
 
@@ -163,7 +171,10 @@ describe("ScoreHud", () => {
         it("saves context, draws score, blasts, and rating, then restores", () => {
             const hud = new ScoreHud()
             const ctx = createCtx()
-            const topScores = [10, 8]
+            const topScores = [
+                { username: "a", score: 10 },
+                { username: "b", score: 8 },
+            ]
             drawScore = jest.spyOn(hud, "drawScore").mockImplementation((): void => {})
             drawBlasts = jest
                 .spyOn(hud, "drawBlasts")

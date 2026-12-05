@@ -85,6 +85,13 @@ export const SPAWN_PHASE = {
 
 export type SpawnPhase = (typeof SPAWN_PHASE)[keyof typeof SPAWN_PHASE]
 
+export const USERNAME = {
+    STORAGE_KEY: "iron-man.username",
+    MIN_LENGTH: 3,
+    MAX_LENGTH: 16,
+    PATTERN: /^[a-zA-Z0-9_]+$/,
+} as const
+
 export const SCORE_HUD = {
     STORAGE_KEY: "iron-man.topScores",
     MAX_RECORDS: 3,

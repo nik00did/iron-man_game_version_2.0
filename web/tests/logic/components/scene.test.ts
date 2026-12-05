@@ -54,6 +54,11 @@ const Shooting = jest.fn()
 const GameDisplay = jest.fn()
 const getTopScores = jest.fn()
 const saveScore = jest.fn()
+const setTopScores = jest.fn()
+const getUsername = jest.fn()
+const fetchTopScores = jest.fn()
+const postScore = jest.fn()
+const UsernameModal = jest.fn()
 
 jest.unstable_mockModule(
     "@src/logic/components/sound.ts",
@@ -109,9 +114,33 @@ jest.unstable_mockModule(
     (): {
         getTopScores: jest.Mock
         saveScore: jest.Mock
+        setTopScores: jest.Mock
     } => ({
         getTopScores,
         saveScore,
+        setTopScores,
+    }),
+)
+jest.unstable_mockModule(
+    "@src/logic/apiIntegration/scoreApi.ts",
+    (): {
+        fetchTopScores: jest.Mock
+        postScore: jest.Mock
+    } => ({
+        fetchTopScores,
+        postScore,
+    }),
+)
+jest.unstable_mockModule(
+    "@src/logic/components/username.ts",
+    (): { getUsername: jest.Mock } => ({
+        getUsername,
+    }),
+)
+jest.unstable_mockModule(
+    "@src/logic/components/usernameModal.ts",
+    (): { UsernameModal: jest.Mock } => ({
+        UsernameModal,
     }),
 )
 jest.unstable_mockModule(
@@ -315,10 +344,37 @@ describe("Scene", () => {
             }),
         )
         GameDisplay.mockImplementation(() => display)
+        UsernameModal.mockImplementation(
+            (): {
+                show: jest.Mock
+                hide: jest.Mock
+            } => ({
+                show: jest.fn(),
+                hide: jest.fn(),
+            }),
+        )
         getTopScores.mockReset()
         saveScore.mockReset()
-        getTopScores.mockReturnValue([12, 8, 3])
-        saveScore.mockReturnValue([12, 8, 3])
+        setTopScores.mockReset()
+        getUsername.mockReset()
+        fetchTopScores.mockReset()
+        postScore.mockReset()
+        getTopScores.mockReturnValue([
+            { username: "a", score: 12 },
+            { username: "b", score: 8 },
+            { username: "c", score: 3 },
+        ])
+        saveScore.mockReturnValue([
+            { username: "a", score: 12 },
+            { username: "b", score: 8 },
+            { username: "c", score: 3 },
+        ])
+        setTopScores.mockImplementation(
+            (records: unknown): unknown => records,
+        )
+        getUsername.mockReturnValue("nik")
+        fetchTopScores.mockResolvedValue(null)
+        postScore.mockResolvedValue(null)
 
         Sound.mockClear()
         CharacterMock.mockClear()
@@ -327,6 +383,7 @@ describe("Scene", () => {
         Background.mockClear()
         Shooting.mockClear()
         GameDisplay.mockClear()
+        UsernameModal.mockClear()
         display.sync.mockClear()
         display.draw.mockClear()
 
@@ -390,7 +447,12 @@ describe("Scene", () => {
             expect(Background).toHaveBeenCalledTimes(1)
             expect(Shooting).toHaveBeenCalledTimes(1)
             expect(getTopScores).toHaveBeenCalledTimes(1)
-            expect(scene.topScores).toEqual([12, 8, 3])
+            expect(UsernameModal).toHaveBeenCalledTimes(1)
+            expect(scene.topScores).toEqual([
+                { username: "a", score: 12 },
+                { username: "b", score: 8 },
+                { username: "c", score: 3 },
+            ])
             expect(scene.score).toBe(0)
             expect(scene.obstacles).toEqual([])
             expect(scene.tokens).toEqual([])
@@ -791,7 +853,7 @@ describe("Scene", () => {
     })
 
     describe("stopOnCollision", () => {
-        it("saves the score, plays collision audio, and shows restart", () => {
+        it("saves the score, plays collision audio, and shows restart", async () => {
             const scene = new Scene()
             scene.status = GAME_STATUS.PLAYING
             scene.rafId = 77
@@ -800,12 +862,15 @@ describe("Scene", () => {
                 scene.key[KEYS.RIGHT] = true
 
             scene.stopOnCollision()
+            await Promise.resolve()
+            await Promise.resolve()
 
             expect(asMock(scene.music.stop)).toHaveBeenCalledTimes(1)
             expect(
                 asMock(scene.collisionSound.playFromStart),
             ).toHaveBeenCalledTimes(1)
-            expect(saveScore).toHaveBeenCalledWith(scene.score)
+            expect(postScore).toHaveBeenCalledWith(scene.score, "nik")
+            expect(saveScore).toHaveBeenCalledWith(scene.score, "nik")
             expect(scene.status).toBe(GAME_STATUS.CRASHED)
             expect(scene.key).toEqual({})
             expect(cancelAnimationFrame).toHaveBeenCalledWith(77)
@@ -816,15 +881,18 @@ describe("Scene", () => {
             )
         })
 
-        it("saves floored time plus collected token points", () => {
+        it("saves floored time plus collected token points", async () => {
             const scene = new Scene()
             scene.frameNo = 50
             scene.tokensCollected = 2
 
             scene.stopOnCollision()
+            await Promise.resolve()
+            await Promise.resolve()
 
             expect(scene.score).toBe(3)
-            expect(saveScore).toHaveBeenCalledWith(3)
+            expect(postScore).toHaveBeenCalledWith(3, "nik")
+            expect(saveScore).toHaveBeenCalledWith(3, "nik")
         })
     })
 
@@ -933,7 +1001,9 @@ describe("Scene", () => {
             asMock(scene.character.crashWith)
                 .mockReturnValueOnce(false)
                 .mockReturnValueOnce(true)
-            const stopOnCollision = jest.spyOn(scene, "stopOnCollision")
+            const stopOnCollision = jest
+                .spyOn(scene, "stopOnCollision")
+                .mockImplementation((): void => {})
 
             scene.handleObstacleCollision()
 
