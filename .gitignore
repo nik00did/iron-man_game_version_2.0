@@ -5,3 +5,7 @@ coverage
 *.local
 .vscode
 .cursor
+.env
+**/.env
+**/.env.*
+!**/.env.example

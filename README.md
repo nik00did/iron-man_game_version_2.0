@@ -13,7 +13,7 @@ npm workspaces monorepo:
 | Path | Role |
 | --- | --- |
 | `web/` | Browser game (Vite + TypeScript) |
-| `api/` | Node.js API (Express + TypeScript, bootstrap stage) |
+| `api/` | Node.js API (Express + TypeScript + MongoDB) |
 | root | Shared tooling (ESLint, Prettier, Husky) and workspace scripts |
 
 ## Play
@@ -33,10 +33,21 @@ Requires Node.js 22.
 
 ```bash
 npm install
-npm run dev:all
+cp api/.env.example api/.env
+cp web/.env.example web/.env
+npm run dev:stack
 ```
 
-For web↔api scores, copy `web/.env.example` to `web/.env` and set:
+`dev:stack` starts local Mongo via Homebrew (`db:up`), then web + API.  
+If Mongo is already running, use `npm run dev:all` alone.
+
+API needs MongoDB. Set `MONGODB_URI` in `api/.env` (local Mongo or Atlas), for example:
+
+```bash
+MONGODB_URI=mongodb://127.0.0.1:27017/iron-man
+```
+
+For web↔api scores, set in `web/.env`:
 
 ```bash
 VITE_API_URL=http://localhost:3000
@@ -53,6 +64,9 @@ To run services separately: `npm run dev:web` and/or `npm run dev:api`.
 
 | Command | What it does |
 | --- | --- |
+| `npm run db:up` | Start local MongoDB (Homebrew `mongodb-community`) |
+| `npm run db:down` | Stop local MongoDB |
+| `npm run dev:stack` | `db:up` then web + API |
 | `npm run dev:all` | Start web + API together |
 | `npm run dev` / `npm run dev:web` | Start the web Vite server |
 | `npm run dev:api` | Start the API server (`api/`) |

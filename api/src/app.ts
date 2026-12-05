@@ -1,5 +1,6 @@
 import cors from "cors"
 import express from "express"
+import { isDbConnected } from "./db/connect.js"
 import {
     listTopScores,
     normalizeUsername,
@@ -7,27 +8,57 @@ import {
     toScore,
 } from "./scores.js"
 
-const WEB_DEV_ORIGIN = "http://localhost:5173"
+function isLocalWebOrigin(origin: string | undefined): boolean {
+    if (!origin)
+        return false
+
+    try {
+        const url = new URL(origin)
+
+        if (url.protocol !== "http:")
+            return false
+
+        if (url.hostname !== "localhost" && url.hostname !== "127.0.0.1")
+            return false
+
+        const port = Number(url.port || "80")
+
+        // Vite may bump 5173 → 5174+ when the default port is busy
+        return port >= 5173 && port <= 5199
+    } catch {
+        return false
+    }
+}
 
 export function createApp(): express.Express {
     const app = express()
 
     app.use(
         cors({
-            origin: WEB_DEV_ORIGIN,
+            origin(
+                origin: string | undefined,
+                callback: (error: Error | null, allow?: boolean) => void,
+            ): void {
+                callback(null, isLocalWebOrigin(origin) || !origin)
+            },
         }),
     )
     app.use(express.json())
 
     app.get("/health", (_req, res): void => {
-        res.status(200).json({ ok: true })
+        res.status(200).json({
+            ok: true,
+            db: isDbConnected() ? "up" : "down",
+        })
     })
 
-    app.get("/scores", (_req, res): void => {
-        res.status(200).json({ scores: listTopScores() })
+    app.get("/scores", async (_req, res): Promise<void> => {
+        const scores = await listTopScores()
+
+        res.status(200).json({ scores })
     })
 
-    app.post("/scores", (req, res): void => {
+    app.post("/scores", async (req, res): Promise<void> => {
         const username = normalizeUsername(req.body?.username)
         const score = toScore(req.body?.score)
 
@@ -49,7 +80,7 @@ export function createApp(): express.Express {
             return
         }
 
-        const saved = saveScore(score, username)
+        const saved = await saveScore(score, username)
 
         if (!saved) {
             res.status(400).json({
@@ -60,10 +91,12 @@ export function createApp(): express.Express {
             return
         }
 
+        const scores = await listTopScores()
+
         res.status(201).json({
             ok: true,
             saved,
-            scores: listTopScores(),
+            scores,
         })
     })
 

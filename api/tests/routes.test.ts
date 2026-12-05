@@ -1,19 +1,14 @@
 import request from "supertest"
 import { createApp } from "../src/app.js"
-import { resetScores } from "../src/scores.js"
 
 describe("api routes", (): void => {
     const app = createApp()
 
-    beforeEach((): void => {
-        resetScores()
-    })
-
-    it("responds with health payload", async (): Promise<void> => {
+    it("responds with health payload including db status", async (): Promise<void> => {
         const response = await request(app).get("/health")
 
         expect(response.status).toBe(200)
-        expect(response.body).toEqual({ ok: true })
+        expect(response.body).toEqual({ ok: true, db: "up" })
     })
 
     it("returns empty scores initially", async (): Promise<void> => {
@@ -73,7 +68,7 @@ describe("api routes", (): void => {
         expect(response.body.error).toMatch(/username/i)
     })
 
-    it("keeps top 3 scores sorted desc", async (): Promise<void> => {
+    it("keeps top 3 scores sorted desc and persists beyond top window", async (): Promise<void> => {
         const values = [
             { score: 10, username: "ace" },
             { score: 80, username: "bob" },
@@ -103,13 +98,29 @@ describe("api routes", (): void => {
         ])
     })
 
-    it("sends CORS header for local web origin", async (): Promise<void> => {
-        const response = await request(app)
+    it("sends CORS header for local Vite origins", async (): Promise<void> => {
+        const localhost = await request(app)
             .get("/scores")
             .set("Origin", "http://localhost:5173")
 
-        expect(response.headers["access-control-allow-origin"]).toBe(
+        expect(localhost.headers["access-control-allow-origin"]).toBe(
             "http://localhost:5173",
+        )
+
+        const bumpedPort = await request(app)
+            .get("/scores")
+            .set("Origin", "http://localhost:5174")
+
+        expect(bumpedPort.headers["access-control-allow-origin"]).toBe(
+            "http://localhost:5174",
+        )
+
+        const loopback = await request(app)
+            .get("/scores")
+            .set("Origin", "http://127.0.0.1:5173")
+
+        expect(loopback.headers["access-control-allow-origin"]).toBe(
+            "http://127.0.0.1:5173",
         )
     })
 })
