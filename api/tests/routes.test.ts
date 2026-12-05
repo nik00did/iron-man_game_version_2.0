@@ -98,13 +98,29 @@ describe("api routes", (): void => {
         ])
     })
 
-    it("sends CORS header for local web origin", async (): Promise<void> => {
-        const response = await request(app)
+    it("sends CORS header for local Vite origins", async (): Promise<void> => {
+        const localhost = await request(app)
             .get("/scores")
             .set("Origin", "http://localhost:5173")
 
-        expect(response.headers["access-control-allow-origin"]).toBe(
+        expect(localhost.headers["access-control-allow-origin"]).toBe(
             "http://localhost:5173",
+        )
+
+        const bumpedPort = await request(app)
+            .get("/scores")
+            .set("Origin", "http://localhost:5174")
+
+        expect(bumpedPort.headers["access-control-allow-origin"]).toBe(
+            "http://localhost:5174",
+        )
+
+        const loopback = await request(app)
+            .get("/scores")
+            .set("Origin", "http://127.0.0.1:5173")
+
+        expect(loopback.headers["access-control-allow-origin"]).toBe(
+            "http://127.0.0.1:5173",
         )
     })
 })

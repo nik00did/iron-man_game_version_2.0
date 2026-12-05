@@ -8,14 +8,39 @@ import {
     toScore,
 } from "./scores.js"
 
-const WEB_DEV_ORIGIN = "http://localhost:5173"
+function isLocalWebOrigin(origin: string | undefined): boolean {
+    if (!origin)
+        return false
+
+    try {
+        const url = new URL(origin)
+
+        if (url.protocol !== "http:")
+            return false
+
+        if (url.hostname !== "localhost" && url.hostname !== "127.0.0.1")
+            return false
+
+        const port = Number(url.port || "80")
+
+        // Vite may bump 5173 → 5174+ when the default port is busy
+        return port >= 5173 && port <= 5199
+    } catch {
+        return false
+    }
+}
 
 export function createApp(): express.Express {
     const app = express()
 
     app.use(
         cors({
-            origin: WEB_DEV_ORIGIN,
+            origin(
+                origin: string | undefined,
+                callback: (error: Error | null, allow?: boolean) => void,
+            ): void {
+                callback(null, isLocalWebOrigin(origin) || !origin)
+            },
         }),
     )
     app.use(express.json())
