@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "cors": "^2.8.5",
-    "express": "^5.1.0"
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "mongoose": "^8.19.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
@@ -19,6 +21,7 @@
     "@types/node": "^22.15.30",
     "@types/supertest": "^6.0.3",
     "jest": "^30.5.1",
+    "mongodb-memory-server": "^10.2.1",
     "supertest": "^7.1.4",
     "ts-jest": "^29.4.1",
     "tsx": "^4.20.3",

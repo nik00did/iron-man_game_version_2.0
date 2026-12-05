@@ -16,4 +16,5 @@ export default {
     },
     testMatch: ["<rootDir>/tests/**/*.test.ts"],
     setupFiles: ["<rootDir>/jest.globals.js"],
+    setupFilesAfterEnv: ["<rootDir>/tests/setup.ts"],
 }

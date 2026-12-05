@@ -1,3 +1,5 @@
+import { ScoreModel } from "./db/scoreModel.js"
+
 export const USERNAME_RULES = {
     MIN_LENGTH: 3,
     MAX_LENGTH: 16,
@@ -11,8 +13,6 @@ export type ScoreRecord = {
     score: number
     createdAt: string
 }
-
-const scores: ScoreRecord[] = []
 
 export function toScore(value: unknown): number | null {
     if (typeof value !== "number" || !Number.isFinite(value))
@@ -39,35 +39,58 @@ export function normalizeUsername(value: unknown): string | null {
     return username
 }
 
-export function listTopScores(): ScoreRecord[] {
-    return [...scores]
+function toRecord(doc: {
+    username: string
+    score: number
+    createdAt: Date | string
+}): ScoreRecord {
+    const createdAt =
+        doc.createdAt instanceof Date
+            ? doc.createdAt.toISOString()
+            : new Date(doc.createdAt).toISOString()
+
+    return {
+        username: doc.username,
+        score: doc.score,
+        createdAt,
+    }
 }
 
-export function saveScore(
+export async function listTopScores(): Promise<ScoreRecord[]> {
+    const docs = await ScoreModel.find()
+        .sort({ score: -1, createdAt: -1 })
+        .limit(MAX_RECORDS)
+        .lean()
+        .exec()
+
+    return docs.map((doc) =>
+        toRecord({
+            username: String(doc.username),
+            score: Number(doc.score),
+            createdAt: doc.createdAt as Date | string,
+        }),
+    )
+}
+
+export async function saveScore(
     scoreValue: unknown,
     usernameValue: unknown,
-): ScoreRecord | null {
+): Promise<ScoreRecord | null> {
     const score = toScore(scoreValue)
     const username = normalizeUsername(usernameValue)
 
     if (score === null || username === null)
         return null
 
-    const record: ScoreRecord = {
+    const doc = await ScoreModel.create({
         username,
         score,
-        createdAt: new Date().toISOString(),
-    }
+        createdAt: new Date(),
+    })
 
-    scores.push(record)
-    scores.sort((a, b): number => b.score - a.score)
-
-    if (scores.length > MAX_RECORDS)
-        scores.length = MAX_RECORDS
-
-    return record
+    return toRecord(doc)
 }
 
-export function resetScores(): void {
-    scores.length = 0
+export async function resetScores(): Promise<void> {
+    await ScoreModel.deleteMany({})
 }

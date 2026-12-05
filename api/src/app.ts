@@ -1,5 +1,6 @@
 import cors from "cors"
 import express from "express"
+import { isDbConnected } from "./db/connect.js"
 import {
     listTopScores,
     normalizeUsername,
@@ -20,14 +21,19 @@ export function createApp(): express.Express {
     app.use(express.json())
 
     app.get("/health", (_req, res): void => {
-        res.status(200).json({ ok: true })
+        res.status(200).json({
+            ok: true,
+            db: isDbConnected() ? "up" : "down",
+        })
     })
 
-    app.get("/scores", (_req, res): void => {
-        res.status(200).json({ scores: listTopScores() })
+    app.get("/scores", async (_req, res): Promise<void> => {
+        const scores = await listTopScores()
+
+        res.status(200).json({ scores })
     })
 
-    app.post("/scores", (req, res): void => {
+    app.post("/scores", async (req, res): Promise<void> => {
         const username = normalizeUsername(req.body?.username)
         const score = toScore(req.body?.score)
 
@@ -49,7 +55,7 @@ export function createApp(): express.Express {
             return
         }
 
-        const saved = saveScore(score, username)
+        const saved = await saveScore(score, username)
 
         if (!saved) {
             res.status(400).json({
@@ -60,10 +66,12 @@ export function createApp(): express.Express {
             return
         }
 
+        const scores = await listTopScores()
+
         res.status(201).json({
             ok: true,
             saved,
-            scores: listTopScores(),
+            scores,
         })
     })
 

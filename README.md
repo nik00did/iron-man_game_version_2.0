@@ -13,7 +13,7 @@ npm workspaces monorepo:
 | Path | Role |
 | --- | --- |
 | `web/` | Browser game (Vite + TypeScript) |
-| `api/` | Node.js API (Express + TypeScript, bootstrap stage) |
+| `api/` | Node.js API (Express + TypeScript + MongoDB) |
 | root | Shared tooling (ESLint, Prettier, Husky) and workspace scripts |
 
 ## Play
@@ -33,10 +33,18 @@ Requires Node.js 22.
 
 ```bash
 npm install
+cp api/.env.example api/.env
+cp web/.env.example web/.env
 npm run dev:all
 ```
 
-For web↔api scores, copy `web/.env.example` to `web/.env` and set:
+API needs MongoDB. Set `MONGODB_URI` in `api/.env` (local Mongo or Atlas), for example:
+
+```bash
+MONGODB_URI=mongodb://127.0.0.1:27017/iron-man
+```
+
+For web↔api scores, set in `web/.env`:
 
 ```bash
 VITE_API_URL=http://localhost:3000
