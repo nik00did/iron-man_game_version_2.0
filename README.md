@@ -33,8 +33,7 @@ Requires Node.js 22.
 
 ```bash
 npm install
-npm run dev:api
-npm run dev:web
+npm run dev:all
 ```
 
 For web↔api scores, copy `web/.env.example` to `web/.env` and set:
@@ -45,18 +44,24 @@ VITE_API_URL=http://localhost:3000
 
 Without `VITE_API_URL`, the web app still works and keeps scores in `localStorage` only.
 
-Then open the local Vite URL (usually `http://localhost:5173/`).
+Then open the local Vite URL (usually `http://localhost:5173/`).  
+API listens on `http://localhost:3000`.
+
+To run services separately: `npm run dev:web` and/or `npm run dev:api`.
 
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
+| `npm run dev:all` | Start web + API together |
 | `npm run dev` / `npm run dev:web` | Start the web Vite server |
 | `npm run dev:api` | Start the API server (`api/`) |
 | `npm run build` | Production build for `web/` |
 | `npm run preview` | Serve the production build |
-| `npm test` | Run Jest tests in `web/` |
-| `npm run test:coverage` | Run tests with coverage |
+| `npm test` | Run web then api tests (sequential) with a combined summary |
+| `npm run test:web` | Run Jest tests in `web/` only |
+| `npm run test:api` | Run Jest tests in `api/` only |
+| `npm run test:coverage` | Run web tests with coverage |
 | `npm run typecheck` | TypeScript check for `web/` + `api/` |
 | `npm run lint` | ESLint for `web/` + `api/` |
 | `npm run lint:fix` | ESLint with auto-fix |
