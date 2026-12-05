@@ -1,5 +1,6 @@
 import { BLAST, SCORE_HUD } from "../../../constants.ts"
 import { hudInkAt, hudRankColorsAt } from "../background"
+import type { ScoreRecord } from "./records.ts"
 
 function formatScore(score: number): string {
     return String(Math.floor(score))
@@ -11,6 +12,10 @@ function scoreText(score: number): string {
 
 function blastText(ammo: number): string {
     return `${SCORE_HUD.BLAST_LABEL}: ${ammo}/${BLAST.MAX_AMMO}`
+}
+
+function rankText(index: number, record: ScoreRecord): string {
+    return `${index + 1}. ${record.username} — ${formatScore(record.score)}`
 }
 
 export class ScoreHud {
@@ -54,7 +59,7 @@ export class ScoreHud {
 
     drawRating(
         ctx: CanvasRenderingContext2D,
-        topScores: number[],
+        topScores: ScoreRecord[],
         elapsedMs = 0,
     ): void {
         ctx.textAlign = "left"
@@ -62,10 +67,10 @@ export class ScoreHud {
         const ink = hudInkAt(elapsedMs)
 
         for (let index = 0; index < topScores.length; index += 1) {
-            const score = topScores[index]
+            const record = topScores[index]
             ctx.fillStyle = rankColors[index] ?? ink
             ctx.fillText(
-                `${index + 1}. ${formatScore(score)}`,
+                rankText(index, record),
                 SCORE_HUD.RANK_X,
                 SCORE_HUD.RANK_Y +
                     index * (SCORE_HUD.FONT_SIZE + SCORE_HUD.RANK_GAP),
@@ -76,7 +81,7 @@ export class ScoreHud {
     draw(
         ctx: CanvasRenderingContext2D,
         score: number,
-        topScores: number[],
+        topScores: ScoreRecord[],
         ammo: number,
         elapsedMs = 0,
     ): void {

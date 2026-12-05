@@ -27,8 +27,16 @@ import { Obstacle } from "./obstacle.ts"
 import { EnergyToken } from "./energyToken.ts"
 import Background from "./background"
 import { Sound } from "./sound.ts"
-import { getTopScores, saveScore } from "./scoreHud"
+import {
+    getTopScores,
+    saveScore,
+    setTopScores,
+} from "./scoreHud"
+import type { ScoreRecord } from "./scoreHud"
+import { fetchTopScores, postScore } from "../apiIntegration/scoreApi.ts"
 import { GameDisplay } from "./gameDisplay.ts"
+import { getUsername } from "./username.ts"
+import { UsernameModal } from "./usernameModal.ts"
 import Shooting from "./shooting"
 import { randomInt } from "../../utils.ts"
 
@@ -52,7 +60,8 @@ export class Scene {
     tokensCollected: number
     pendingEnergyToken: boolean
     display: GameDisplay
-    topScores: number[]
+    usernameModal: UsernameModal
+    topScores: ScoreRecord[]
     score: number
     music: Sound
     collisionSound: Sound
@@ -100,6 +109,12 @@ export class Scene {
             onResume: (): void => this.resume(),
             onRestart: (): void => this.restart(),
         })
+        this.usernameModal = new UsernameModal(this.wrapper, {
+            onSaved: (): void => {
+                this.syncDisplay()
+                this.draw()
+            },
+        })
 
         this.character = new Character({
             width: CHARACTER_SIZE,
@@ -120,7 +135,53 @@ export class Scene {
         document.body.insertBefore(this.wrapper, document.body.childNodes[0])
         this.bindInput()
         this.syncDisplay()
+
+        if (!getUsername())
+            this.usernameModal.show()
+
+        void this.refreshScores()
         this.paintIdle()
+    }
+
+    async refreshScores(): Promise<void> {
+        const remote = await fetchTopScores()
+
+        if (!remote)
+            return
+
+        this.topScores = setTopScores(remote)
+
+        if (this.status !== GAME_STATUS.PLAYING)
+            this.draw()
+    }
+
+    ensureUsername(): boolean {
+        if (getUsername())
+            return true
+
+        this.usernameModal.show()
+
+        return false
+    }
+
+    async persistScore(): Promise<void> {
+        const username = getUsername()
+
+        if (!username) {
+            this.topScores = getTopScores()
+            this.syncDisplay()
+            this.draw()
+
+            return
+        }
+
+        const remote = await postScore(this.score, username)
+
+        this.topScores = remote
+            ? setTopScores(remote)
+            : saveScore(this.score, username)
+        this.syncDisplay()
+        this.draw()
     }
 
     syncDisplay(): void {
@@ -210,6 +271,9 @@ export class Scene {
         )
             return
 
+        if (!this.ensureUsername())
+            return
+
         this.status = GAME_STATUS.PLAYING
         this.startMusic()
         this.syncDisplay()
@@ -235,6 +299,9 @@ export class Scene {
 
     restart(): void {
         if (this.status !== GAME_STATUS.CRASHED) 
+            return
+
+        if (!this.ensureUsername())
             return
 
         this.collisionSound.stop()
@@ -429,13 +496,13 @@ export class Scene {
 
     stopOnCollision(): void {
         this.score = this.currentScore()
-        this.topScores = saveScore(this.score)
         this.music.stop()
         this.collisionSound.playFromStart()
         this.clearKeys()
         this.status = GAME_STATUS.CRASHED
         this.stopLoop()
         this.syncDisplay()
+        void this.persistScore()
     }
 
     handleObstacleCollision(): void {

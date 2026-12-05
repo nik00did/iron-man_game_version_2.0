@@ -1,6 +1,11 @@
 import cors from "cors"
 import express from "express"
-import { listTopScores, saveScore } from "./scores.js"
+import {
+    listTopScores,
+    normalizeUsername,
+    saveScore,
+    toScore,
+} from "./scores.js"
 
 const WEB_DEV_ORIGIN = "http://localhost:5173"
 
@@ -23,13 +28,33 @@ export function createApp(): express.Express {
     })
 
     app.post("/scores", (req, res): void => {
-        const score = req.body?.score
-        const saved = saveScore(score)
+        const username = normalizeUsername(req.body?.username)
+        const score = toScore(req.body?.score)
+
+        if (!username) {
+            res.status(400).json({
+                ok: false,
+                error: "username must be 3-16 chars: letters, numbers, underscore",
+            })
+
+            return
+        }
+
+        if (score === null) {
+            res.status(400).json({
+                ok: false,
+                error: "score must be a finite number",
+            })
+
+            return
+        }
+
+        const saved = saveScore(score, username)
 
         if (!saved) {
             res.status(400).json({
                 ok: false,
-                error: "score must be a finite number",
+                error: "could not save score",
             })
 
             return

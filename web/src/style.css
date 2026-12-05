@@ -136,3 +136,85 @@ body {
 .site-credit a {
     color: white;
 }
+
+.username-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(11, 16, 38, 0.72);
+    backdrop-filter: blur(4px);
+}
+
+.username-modal[hidden] {
+    display: none;
+}
+
+.username-modal__panel {
+    width: min(360px, calc(100% - 48px));
+    margin: 0;
+    padding: 24px;
+    box-sizing: border-box;
+    border: 3px solid #111827;
+    background: #1e6bb8;
+    color: #f8fafc;
+    font: 14px / 1.45 sans-serif;
+    text-align: left;
+}
+
+.username-modal__title {
+    margin: 0 0 8px;
+    font: 700 22px / 1.2 sans-serif;
+}
+
+.username-modal__hint {
+    margin: 0 0 16px;
+    color: #c5e8f7;
+}
+
+.username-modal__input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 8px;
+    padding: 10px 12px;
+    border: 2px solid #111827;
+    background: #f8fafc;
+    color: #111827;
+    font: 16px sans-serif;
+}
+
+.username-modal__input:focus {
+    outline: 2px solid #4aa3de;
+    outline-offset: 1px;
+}
+
+.username-modal__error {
+    min-height: 1.2em;
+    margin: 0 0 12px;
+    color: #ff9f68;
+    font-weight: 700;
+}
+
+.username-modal__error[hidden] {
+    display: none;
+}
+
+.username-modal__submit {
+    display: inline-block;
+    margin: 0;
+    padding: 10px 16px;
+    border: 2px solid #111827;
+    background: #4aa3de;
+    color: #f8fafc;
+    font: 700 14px sans-serif;
+    cursor: pointer;
+}
+
+.username-modal__submit:hover {
+    background: #7ec8e8;
+    color: #111827;
+}
+

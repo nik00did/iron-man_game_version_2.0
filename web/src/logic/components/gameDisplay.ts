@@ -2,6 +2,7 @@ import type { GameStatus } from "../../constants.ts"
 import type { GameControlHandlers } from "./gameControls.ts"
 import { GameControls } from "./gameControls.ts"
 import ScoreHud from "./scoreHud"
+import type { ScoreRecord } from "./scoreHud"
 
 export type { GameControlHandlers }
 
@@ -22,7 +23,7 @@ export class GameDisplay {
     draw(
         ctx: CanvasRenderingContext2D,
         score: number,
-        topScores: number[],
+        topScores: ScoreRecord[],
         ammo: number,
         elapsedMs = 0,
     ): void {

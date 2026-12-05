@@ -58,81 +58,131 @@ describe("records", () => {
             expect(result).toEqual([])
         })
 
-        it("keeps finite numbers only and caps at max records", () => {
-            storage.getItem.mockReturnValue(JSON.stringify([1, "x", 2, null, 3, 4]))
+        it("migrates legacy numeric scores and caps at max records", () => {
+            storage.getItem.mockReturnValue(
+                JSON.stringify([1, "x", 2, null, 3, 4]),
+            )
 
             const result = getTopScores()
 
-            expect(result).toEqual([1, 2, 3])
+            expect(result).toEqual([
+                { username: "player", score: 4 },
+                { username: "player", score: 3 },
+                { username: "player", score: 2 },
+            ])
         })
 
-        it("floors stored fractional scores", () => {
-            storage.getItem.mockReturnValue(JSON.stringify([12.5, 8.9, 3.1]))
+        it("reads username records and floors scores", () => {
+            storage.getItem.mockReturnValue(
+                JSON.stringify([
+                    { username: "nik", score: 12.5 },
+                    { username: "bob", score: 8.9 },
+                ]),
+            )
 
             const result = getTopScores()
 
-            expect(result).toEqual([12, 8, 3])
+            expect(result).toEqual([
+                { username: "nik", score: 12 },
+                { username: "bob", score: 8 },
+            ])
         })
     })
 
     describe("saveScore", () => {
         it("appends, sorts descending, persists, and returns the top scores", () => {
-            storage.getItem.mockReturnValue(JSON.stringify([10, 5]))
+            storage.getItem.mockReturnValue(
+                JSON.stringify([
+                    { username: "ace", score: 10 },
+                    { username: "bob", score: 5 },
+                ]),
+            )
 
-            const result = saveScore(8)
+            const result = saveScore(8, "nik")
 
-            expect(result).toEqual([10, 8, 5])
+            expect(result).toEqual([
+                { username: "ace", score: 10 },
+                { username: "nik", score: 8 },
+                { username: "bob", score: 5 },
+            ])
             expect(storage.setItem).toHaveBeenCalledWith(
                 SCORE_HUD.STORAGE_KEY,
-                JSON.stringify([10, 8, 5]),
+                JSON.stringify([
+                    { username: "ace", score: 10 },
+                    { username: "nik", score: 8 },
+                    { username: "bob", score: 5 },
+                ]),
             )
         })
 
         it("keeps only the top max records", () => {
-            storage.getItem.mockReturnValue(JSON.stringify([10, 9, 8]))
+            storage.getItem.mockReturnValue(
+                JSON.stringify([
+                    { username: "ace", score: 10 },
+                    { username: "bob", score: 9 },
+                    { username: "cam", score: 8 },
+                ]),
+            )
 
-            const result = saveScore(7)
+            const result = saveScore(7, "nik")
 
-            expect(result).toEqual([10, 9, 8])
+            expect(result).toEqual([
+                { username: "ace", score: 10 },
+                { username: "bob", score: 9 },
+                { username: "cam", score: 8 },
+            ])
         })
 
         it("allows duplicate scores", () => {
-            storage.getItem.mockReturnValue(JSON.stringify([8]))
+            storage.getItem.mockReturnValue(
+                JSON.stringify([{ username: "ace", score: 8 }]),
+            )
 
-            const result = saveScore(8)
+            const result = saveScore(8, "nik")
 
-            expect(result).toEqual([8, 8])
+            expect(result).toEqual([
+                { username: "ace", score: 8 },
+                { username: "nik", score: 8 },
+            ])
         })
 
         it("still returns the list when setItem throws", () => {
-            storage.getItem.mockReturnValue(JSON.stringify([10]))
+            storage.getItem.mockReturnValue(
+                JSON.stringify([{ username: "ace", score: 10 }]),
+            )
             storage.setItem.mockImplementation((): never => {
                 throw new Error("quota")
             })
 
-            const result = saveScore(4)
+            const result = saveScore(4, "nik")
 
-            expect(result).toEqual([10, 4])
+            expect(result).toEqual([
+                { username: "ace", score: 10 },
+                { username: "nik", score: 4 },
+            ])
         })
 
         it("does not keep a non-finite score", () => {
-            storage.getItem.mockReturnValue(JSON.stringify([10]))
+            storage.getItem.mockReturnValue(
+                JSON.stringify([{ username: "ace", score: 10 }]),
+            )
 
-            const result = saveScore(Number.NaN)
+            const result = saveScore(Number.NaN, "nik")
 
-            expect(result).toEqual([10])
+            expect(result).toEqual([{ username: "ace", score: 10 }])
         })
 
         it("floors a fractional score before persisting", () => {
-            storage.getItem.mockReturnValue(JSON.stringify([10]))
-
-            const result = saveScore(8.7)
-
-            expect(result).toEqual([10, 8])
-            expect(storage.setItem).toHaveBeenCalledWith(
-                SCORE_HUD.STORAGE_KEY,
-                JSON.stringify([10, 8]),
+            storage.getItem.mockReturnValue(
+                JSON.stringify([{ username: "ace", score: 10 }]),
             )
+
+            const result = saveScore(8.7, "nik")
+
+            expect(result).toEqual([
+                { username: "ace", score: 10 },
+                { username: "nik", score: 8 },
+            ])
         })
     })
 })

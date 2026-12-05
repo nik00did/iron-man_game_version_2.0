@@ -18,12 +18,14 @@ npm workspaces monorepo:
 
 ## Play
 
+- First launch asks for a **callsign** (username) and stores it in `localStorage`
 - **Arrows** — move
 - **Enter** — start
 - **Space** — shoot (ammo from energy tokens, up to 3)
 - **P** or **Escape** — pause / resume
 
-Score is flight time plus collected tokens. The sky still shifts every 40 seconds. Obstacle speed increases after each 40s spawn window, once the screen has cleared and a 5s empty flight has passed.
+Score is flight time plus collected tokens. Leaderboard entries are `username — score`.  
+The sky still shifts every 40 seconds. Obstacle speed increases after each 40s spawn window, once the screen has cleared and a 5s empty flight has passed.
 
 ## Setup
 
@@ -31,13 +33,19 @@ Requires Node.js 22.
 
 ```bash
 npm install
-npm run dev
+npm run dev:api
+npm run dev:web
 ```
 
-Then open the local Vite URL (usually `http://localhost:5173/`).
+For web↔api scores, copy `web/.env.example` to `web/.env` and set:
 
-`npm run dev` and `npm run dev:web` both start only the web app.  
-`npm run dev:api` starts the API on `http://localhost:3000`.
+```bash
+VITE_API_URL=http://localhost:3000
+```
+
+Without `VITE_API_URL`, the web app still works and keeps scores in `localStorage` only.
+
+Then open the local Vite URL (usually `http://localhost:5173/`).
 
 ## Scripts
 

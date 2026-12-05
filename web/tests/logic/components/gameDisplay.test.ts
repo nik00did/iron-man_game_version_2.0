@@ -63,8 +63,14 @@ describe("GameDisplay", () => {
         const display = new GameDisplay(root, handlers)
         const ctx = {} as CanvasRenderingContext2D
 
-        display.draw(ctx, 11, [12, 8, 3], 2, 40)
+        const topScores = [
+            { username: "a", score: 12 },
+            { username: "b", score: 8 },
+            { username: "c", score: 3 },
+        ]
 
-        expect(hud.draw).toHaveBeenCalledWith(ctx, 11, [12, 8, 3], 2, 40)
+        display.draw(ctx, 11, topScores, 2, 40)
+
+        expect(hud.draw).toHaveBeenCalledWith(ctx, 11, topScores, 2, 40)
     })
 })
