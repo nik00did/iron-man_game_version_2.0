@@ -21,5 +21,5 @@ try {
 }
 
 app.listen(PORT, (): void => {
-    console.log(`@iron-man/api listening on http://localhost:${PORT}`)
+    console.log(`@iron-man/api listening on port ${PORT}`)
 })

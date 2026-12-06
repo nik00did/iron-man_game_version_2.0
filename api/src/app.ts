@@ -1,5 +1,6 @@
 import cors from "cors"
 import express from "express"
+import { isAllowedOrigin } from "./cors.js"
 import { isDbConnected } from "./db/connect.js"
 import {
     listTopScores,
@@ -7,28 +8,6 @@ import {
     saveScore,
     toScore,
 } from "./scores.js"
-
-function isLocalWebOrigin(origin: string | undefined): boolean {
-    if (!origin)
-        return false
-
-    try {
-        const url = new URL(origin)
-
-        if (url.protocol !== "http:")
-            return false
-
-        if (url.hostname !== "localhost" && url.hostname !== "127.0.0.1")
-            return false
-
-        const port = Number(url.port || "80")
-
-        // Vite may bump 5173 → 5174+ when the default port is busy
-        return port >= 5173 && port <= 5199
-    } catch {
-        return false
-    }
-}
 
 export function createApp(): express.Express {
     const app = express()
@@ -39,7 +18,7 @@ export function createApp(): express.Express {
                 origin: string | undefined,
                 callback: (error: Error | null, allow?: boolean) => void,
             ): void {
-                callback(null, isLocalWebOrigin(origin) || !origin)
+                callback(null, isAllowedOrigin(origin))
             },
         }),
     )
