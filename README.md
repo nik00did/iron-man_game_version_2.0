@@ -60,6 +60,19 @@ API listens on `http://localhost:3000`.
 
 To run services separately: `npm run dev:web` and/or `npm run dev:api`.
 
+## Deploy notes (API)
+
+GitHub Pages hosts only `web/`. The API needs a Node host (Render, Railway, Fly, etc.):
+
+1. Set host env: `MONGODB_URI` (Atlas), optional `PORT`, optional `WEB_ORIGINS`
+2. Build: `npm ci && npm run build:api`
+3. Start: `npm run start:api`
+4. Check `GET /health` → `{ "ok": true, "db": "up" }`
+
+CORS allows local Vite automatically. Production browser origin defaults to `https://nik00did.github.io`. Override with comma-separated `WEB_ORIGINS` if needed.
+
+After the API URL is live, set `VITE_API_URL` for the Pages web build (GitHub Actions / local) so the game talks to the deployed API.
+
 ## Scripts
 
 | Command | What it does |
@@ -71,6 +84,8 @@ To run services separately: `npm run dev:web` and/or `npm run dev:api`.
 | `npm run dev` / `npm run dev:web` | Start the web Vite server |
 | `npm run dev:api` | Start the API server (`api/`) |
 | `npm run build` | Production build for `web/` |
+| `npm run build:api` | Production build for `api/` → `api/dist` |
+| `npm run start:api` | Run the compiled API (`node api/dist`) |
 | `npm run preview` | Serve the production build |
 | `npm test` | Run web then api tests (sequential) with a combined summary |
 | `npm run test:web` | Run Jest tests in `web/` only |
